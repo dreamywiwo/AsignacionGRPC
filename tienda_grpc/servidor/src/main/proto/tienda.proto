@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "itson.grpc.proto";
+
+// ── Mensajes comunes ──────────────────────────────────────────────────────────
+
+message ProductoProto {
+  string id       = 1;
+  string nombre   = 2;
+  string autor    = 3;
+  double precio   = 4;
+}
+
+message ItemCarritoProto {
+  string producto_id = 1;
+  string nombre      = 2;
+  double precio      = 3;
+  int32  cantidad    = 4;
+}
+
+message CarritoProto {
+  repeated ItemCarritoProto items = 1;
+  double total                   = 2;
+}
+
+// Respuesta genérica con resultado y mensaje
+message RespuestaOrden {
+  bool   exito    = 1;
+  string mensaje  = 2;
+  string id_orden = 3;
+}
+
+// Solicitud vacía
+message SolicitudVacia {}
+
+// Lista de productos
+message ListaProductos {
+  repeated ProductoProto productos = 1;
+}
+
+// ── Servicio ──────────────────────────────────────────────────────────────────
+
+service TiendaService {
+  // Obtiene el catálogo de productos disponibles (sin considerar inventario)
+  rpc ObtenerCatalogo (SolicitudVacia) returns (ListaProductos);
+
+  // Envía un carrito y descuenta del inventario
+  rpc EnviarCarrito   (CarritoProto)  returns (RespuestaOrden);
+}
